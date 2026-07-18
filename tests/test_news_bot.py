@@ -30,10 +30,22 @@ def test_compose_message_never_exceeds_telegram_limit():
 
 def test_summarize_uses_gemini(monkeypatch):
     calls = []
-    models = SimpleNamespace(
-        generate_content=lambda **kwargs: calls.append(kwargs) or SimpleNamespace(text="  Buongiorno!  ")
-    )
-    monkeypatch.setattr(news_bot.genai, "Client", lambda: SimpleNamespace(models=models))
+    state = SimpleNamespace(client_closed=False)
+
+    class FakeModels:
+        def generate_content(self, **kwargs):
+            assert not state.client_closed
+            calls.append(kwargs)
+            return SimpleNamespace(text="  Buongiorno!  ")
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+        def __del__(self):
+            state.client_closed = True
+
+    monkeypatch.setattr(news_bot.genai, "Client", FakeClient)
 
     result = news_bot.summarize([news_bot.Article("Titolo", "https://example.com", "Testo")], "gemini-test")
 
