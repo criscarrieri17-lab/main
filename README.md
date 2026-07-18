@@ -1,7 +1,7 @@
 # Daily News Telegram Bot
 
 Ogni giorno il programma legge feed RSS, filtra e deduplica le notizie recenti, fa creare a un
-LLM OpenAI un breve riepilogo in italiano e lo invia tramite un bot Telegram. GitHub Actions lo
+Google Gemini un breve riepilogo in italiano e lo invia tramite un bot Telegram. GitHub Actions lo
 esegue sempre alle **08:00 locali**: il workflow usa il fuso `Europe/Rome`, quindi segue
 automaticamente anche il cambio dell'ora.
 
@@ -19,7 +19,7 @@ Per un canale, aggiungi il bot come amministratore e puoi usare `@nomecanale` co
 Carica questi file in un repository GitHub. In **Settings → Secrets and variables → Actions**, crea
 tre *Repository secrets*:
 
-- `OPENAI_API_KEY`
+- `GEMINI_API_KEY`
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
 
@@ -51,5 +51,5 @@ Le variabili facoltative sono documentate in `.env.example`. In particolare, `RS
 URL separati da virgole e `NEWS_LIMIT` stabilisce quante notizie inviare al modello. In GitHub
 Actions puoi aggiungerle alla sezione `env` del workflow.
 
-Il modello predefinito è `gpt-5.6-luna`, scelto per contenere il costo di un semplice riepilogo.
-Ogni esecuzione effettua una singola chiamata OpenAI.
+Il modello predefinito è `gemini-3.5-flash`. Ogni esecuzione effettua una singola chiamata alla
+Gemini API.

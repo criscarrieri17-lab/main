@@ -28,6 +28,20 @@ def test_compose_message_never_exceeds_telegram_limit():
     assert len(message) == news_bot.TELEGRAM_LIMIT
 
 
+def test_summarize_uses_gemini(monkeypatch):
+    calls = []
+    models = SimpleNamespace(
+        generate_content=lambda **kwargs: calls.append(kwargs) or SimpleNamespace(text="  Buongiorno!  ")
+    )
+    monkeypatch.setattr(news_bot.genai, "Client", lambda: SimpleNamespace(models=models))
+
+    result = news_bot.summarize([news_bot.Article("Titolo", "https://example.com", "Testo")], "gemini-test")
+
+    assert result == "Buongiorno!"
+    assert calls[0]["model"] == "gemini-test"
+    assert "Titolo" in calls[0]["contents"]
+
+
 def test_send_telegram_calls_bot_api(monkeypatch):
     response = SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"ok": True})
     calls = []
